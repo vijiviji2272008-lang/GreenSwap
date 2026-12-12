@@ -4,10 +4,11 @@ from authentication import (
     current_user,
     login_user,
     register_user,
+
     logout_user
 )
 
-from database import initialize_database, execute
+from database import supabase
 from config import APP_NAME
 from utils.helpers import render_header
 
@@ -23,7 +24,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-initialize_database()
+
 
 
 # --------------------------------------------------
@@ -436,61 +437,54 @@ if page == "Dashboard":
     </div>
     """, unsafe_allow_html=True)
 
+# DASHBOARD STATISTICS
 
-    # DASHBOARD STATISTICS
+st.markdown("## 📊 Your GreenSwap Overview")
 
-    st.markdown("## 📊 Your GreenSwap Overview")
+c1, c2, c3 = st.columns(3)
 
-    c1, c2, c3 = st.columns(3)
-
-    products = execute(
-        """
-        SELECT COUNT(*) n
-        FROM listings
-        WHERE status='available'
-        """,
-        fetch="one"
+try:
+    products = (
+        supabase.table("listings")
+        .select("*", count="exact", head=True)
+        .eq("status", "available")
+        .execute()
     )
 
-    food = execute(
-        """
-        SELECT COUNT(*) n
-        FROM food_listings
-        WHERE status='available'
-        """,
-        fetch="one"
+    food = (
+        supabase.table("food_listings")
+        .select("*", count="exact", head=True)
+        .eq("status", "available")
+        .execute()
     )
 
-    requests = execute(
-        """
-        SELECT COUNT(*) n
-        FROM requests
-        WHERE requester_id=%s
-        """,
-        (user["id"],),
-        fetch="one"
+    requests = (
+        supabase.table("requests")
+        .select("*", count="exact", head=True)
+        .eq("requester_id", user["id"])
+        .execute()
     )
 
     c1.metric(
         "Available Products",
-        products["n"],
+        products.count or 0,
         "Ready to reuse"
     )
 
     c2.metric(
         "Food Donations",
-        food["n"],
+        food.count or 0,
         "Available food posts"
     )
 
     c3.metric(
         "My Requests",
-        requests["n"],
+        requests.count or 0,
         "Your activities"
     )
 
-
-    st.markdown("<br>", unsafe_allow_html=True)
+except Exception as exc:
+    st.error(f"Could not load dashboard statistics: {exc}")
 
     # QUICK ACCESS
 
