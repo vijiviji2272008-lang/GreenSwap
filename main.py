@@ -437,55 +437,219 @@ if page == "Dashboard":
     </div>
     """, unsafe_allow_html=True)
 
-# DASHBOARD STATISTICS
+    # DASHBOARD STATISTICS
 
-st.markdown("## 📊 Your GreenSwap Overview")
+    st.markdown("## 📊 Your GreenSwap Overview")
 
-c1, c2, c3 = st.columns(3)
+    c1, c2, c3 = st.columns(3)
 
-try:
-    products = (
-        supabase.table("listings")
-        .select("*", count="exact", head=True)
-        .eq("status", "available")
-        .execute()
-    )
+    try:
 
-    food = (
-        supabase.table("food_listings")
-        .select("*", count="exact", head=True)
-        .eq("status", "available")
-        .execute()
-    )
+        products = (
+            supabase.table("listings")
+            .select("*", count="exact", head=True)
+            .eq("status", "available")
+            .execute()
+        )
 
-    requests = (
-        supabase.table("requests")
-        .select("*", count="exact", head=True)
-        .eq("requester_id", user["id"])
-        .execute()
-    )
+        food = (
+            supabase.table("food_listings")
+            .select("*", count="exact", head=True)
+            .eq("status", "available")
+            .execute()
+        )
 
-    c1.metric(
-        "Available Products",
-        products.count or 0,
-        "Ready to reuse"
-    )
+        requests = (
+            supabase.table("requests")
+            .select("*", count="exact", head=True)
+            .eq("requester_id", user["id"])
+            .execute()
+        )
 
-    c2.metric(
-        "Food Donations",
-        food.count or 0,
-        "Available food posts"
-    )
+        c1.metric(
+            "Available Products",
+            products.count or 0,
+            "Ready to reuse"
+        )
 
-    c3.metric(
-        "My Requests",
-        requests.count or 0,
-        "Your activities"
-    )
+        c2.metric(
+            "Food Donations",
+            food.count or 0,
+            "Available food posts"
+        )
 
-except Exception as exc:
-    st.error(f"Could not load dashboard statistics: {exc}")
+        c3.metric(
+            "My Requests",
+            requests.count or 0,
+            "Your activities"
+        )
 
+    except Exception as exc:
+
+        st.error(f"Could not load dashboard statistics: {exc}")
+
+    # QUICK ACCESS
+
+    st.markdown("## 🌿 Explore GreenSwap")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+
+        st.markdown("""
+        <div class="feature-card">
+
+            <div class="feature-icon">🛍️</div>
+
+            <h3>Marketplace</h3>
+
+            <p>
+                Discover useful products,
+                exchange items and find
+                affordable options.
+            </p>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button(
+            "Explore Marketplace",
+            key="marketplace_btn",
+            use_container_width=True
+        ):
+
+            st.session_state["nav_page"] = "Marketplace"
+            st.rerun()
+
+    with col2:
+
+        st.markdown("""
+        <div class="feature-card">
+
+            <div class="feature-icon">🍱</div>
+
+            <h3>Food Donations</h3>
+
+            <p>
+                Share surplus food and help
+                people in need instead of
+                wasting valuable food.
+            </p>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button(
+            "Explore Food Donations",
+            key="food_btn",
+            use_container_width=True
+        ):
+
+            st.session_state["nav_page"] = "Food donations"
+            st.rerun()
+
+    with col3:
+
+        st.markdown("""
+        <div class="feature-card">
+
+            <div class="feature-icon">🌎</div>
+
+            <h3>Environmental Impact</h3>
+
+            <p>
+                Explore how reuse, sharing
+                and donations contribute
+                to sustainability.
+            </p>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button(
+            "View Impact",
+            key="impact_btn",
+            use_container_width=True
+        ):
+
+            st.session_state["nav_page"] = "Impact"
+            st.rerun()
+
+    # BOTTOM SECTION
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    st.markdown("""
+    <div class="hero">
+
+        <h1 style="font-size:30px;">
+            Every Item Deserves a Second Chance 🌱
+        </h1>
+
+        <p>
+            Don't throw away what someone else could use.
+            Share resources, reduce waste and create
+            a sustainable community with GreenSwap.
+        </p>
+
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <div class="footer">
+
+        ♻️ GreenSwap
+
+        <br>
+
+        Reuse • Share • Reduce Waste
+
+        <br><br>
+
+        Made for a greener tomorrow 🌍
+
+    </div>
+    """, unsafe_allow_html=True)
+
+
+# --------------------------------------------------
+# OTHER APPLICATION PAGES
+# --------------------------------------------------
+
+elif page == "Marketplace":
+
+    from pages.marketplace import show
+    show(user)
+
+
+elif page == "Food donations":
+
+    from pages.food_donation import show
+    show(user)
+
+
+elif page == "My requests":
+
+    from pages.requests_page import show
+    show(user)
+
+
+elif page == "My listings":
+
+    from pages.my_listings import show
+    show(user)
+
+
+elif page == "Impact":
+
+    from pages.impact import show
+    show(user)
+
+
+elif page == "Admin":
+
+    from pages.admin import show
+    show(user)
     # QUICK ACCESS
 
     st.markdown("## 🌿 Explore GreenSwap")
