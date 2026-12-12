@@ -2,8 +2,8 @@ import os
 import streamlit as st
 from supabase import create_client, Client
 
-SUPABASE_URL = st.secrets["SUPABASE_URL"]
-SUPABASE_KEY = st.secrets["SUPABASE_KEY"]
+SUPABASE_URL = st.secrets["https://yaycmojefrkqgvrqvlrh.supabase.co"]
+SUPABASE_KEY = st.secrets["sb_publishable__d46C_RD1y3Dzlhc5c3U7Q_7b3I7WH6"]
 
 @st.cache_resource
 def get_supabase() -> Client:
